@@ -48,4 +48,47 @@ const getStudentById = (req,res)=>{
 
 }
 
-module.exports = {addStudent,getAllStudents,getStudentById}
+const updateStudent = (req,res)=>{
+    const {id} = req.params;
+    const {name,email} = req.body;
+    const updateQuery = `update Students set name=?,email=? where id=?`;
+    db.execute(updateQuery,[name,email,id],(err,result)=>{
+        if(err){
+            res.status(500).send(err.message);
+            db.end();
+            return;
+        }
+        if(result.affectedRows===0){
+            res.status(404).send("Student not found");
+            return;
+        }
+        res.status(200).send("Student updated successfully");
+
+    })
+}
+
+const deleteStudent = (req,res)=>{
+    const {id} = req.params;
+    const deleteQuery = `delete from Students where id=?`;
+    db.execute(deleteQuery,[id],(err,result)=>{
+        if(err){
+            res.status(500).send(err.message);
+            db.end();
+            return;
+        }
+        if(result.affectedRows===0){
+            res.status(404).send("Student not found");
+            return;
+        }
+        res.status(200).send("Student Deleted successfully");
+
+    })
+}
+
+module.exports = {
+    addStudent,
+    getAllStudents,
+    getStudentById,
+    updateStudent,
+    deleteStudent
+}
