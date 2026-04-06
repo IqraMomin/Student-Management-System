@@ -13,4 +13,39 @@ const addStudent = (req,res)=>{
     });
 }
 
-module.exports = {addStudent}
+const getAllStudents = (req,res)=>{
+    
+    const getQuery = `select name,email,age from Students`;
+    db.execute(getQuery,(err,result)=>{
+        if(err){
+            res.status(500).send(err.message);
+            db.end();
+            return;
+        }
+        res.send(result);
+
+    })
+
+}
+
+const getStudentById = (req,res)=>{
+   
+    const {id} = req.params;
+    const getQuery = `select name,email,age from Students where id=?`;
+    db.execute(getQuery,[id],(err,result)=>{
+        if(err){
+            res.status(500).send(err.message);
+            db.end();
+            return;
+        }
+        if(result.length===0){
+            res.status(404).send("Student not found");
+            return;
+        }
+        res.status(200).send(result);
+
+    })
+
+}
+
+module.exports = {addStudent,getAllStudents,getStudentById}
